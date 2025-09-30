@@ -10,12 +10,13 @@ DEBUG_READ = False
 
 CHUNK_TYPE_PRIMARY_RAW = b'P'
 
-def _seek_until_separator(file_handle: io.BufferedReader, separator: bytes = bytes([0xff, 0xff, 0x00, 0x00, 0xff, 0xff])):
+def _seek_until_separator(file_handle: io.BufferedReader, separator: bytes = bytes([0xff, 0xff, 0x00, 0x00, 0xff, 0xff])) -> bool:
     n = len(separator)
     buffer = file_handle.peek(n)[:n]
     seeked_bytes = 0
     while buffer != separator:
-        file_handle.read(1)
+        if file_handle.read(1) == b'':
+            return False  # EOF
         buffer = file_handle.peek(n)
         if DEBUG_SLOW:
             print(f"[DEBUG] Current buffer: {buffer}")
@@ -24,6 +25,7 @@ def _seek_until_separator(file_handle: io.BufferedReader, separator: bytes = byt
     if DEBUG_SEEK:
         print(f"[DEBUG] Seeked {seeked_bytes} bytes to find the separator.")
     file_handle.read(n)
+    return True
 
 pulse_struct = struct.Struct("<2H4x8H")
 class Pulse(object):
@@ -247,13 +249,13 @@ def read_file(filepath: str, output_filename: 'str | None' = None):
         with open(output_filename, "w") as f:
             f.write(pulse_csv_headers)
     with open(filepath, "rb") as f:
-        _seek_until_separator(f)
-        res = _read_primary_raw_chunk(f)
-        if isinstance(res, Exception):
-            print(f"[ERROR] Failed to read primary raw chunk: {res}")
-            return
-        chunk: PrimaryDataChunk = res
-        write_chunk_csv(chunk, output_filename)
+        while _seek_until_separator(f):
+            res = _read_primary_raw_chunk(f)
+            if isinstance(res, Exception):
+                print(f"[ERROR] Failed to read primary raw chunk: {res}")
+                return
+            chunk: PrimaryDataChunk = res
+            write_chunk_csv(chunk, output_filename)
 
 
 def __main__():

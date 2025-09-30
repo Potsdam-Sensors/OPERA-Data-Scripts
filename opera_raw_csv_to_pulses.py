@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import json
 
-pulse_csv_headers = "unix_timestamp,portenta_serial,pd0,pd1,laser,baseline0,baseline1,max_laser_on,height,side_height,raw_width_75pc,raw_width_50pc,raw_width_25pc\n"
+pulse_csv_headers = "unix_timestamp,portenta_serial,pd0,pd1,laser,raw_scalar0,raw_scalar1,diff_scalar0,diff_scalar1,baseline0,baseline1,max_laser_on,height,side_height,raw_width_75pc,raw_width_50pc,raw_width_25pc\n"
 
 def __main__():
     # Get cmd line args, if no args, print usage, if 3 args use 2nd as input file and 3rd as output file
@@ -25,6 +25,8 @@ def __main__():
             unix_timestamp = row['unix']
             portenta_serial = row['portenta']
             pd0 = row['pd0']; pd1 = row['pd1']; laser = row['laser']
+            raw_scalar0 = row['raw_scalar0']; raw_scalar1 = row['raw_scalar1']
+            diff_scalar0 = row['diff_scalar0']; diff_scalar1 = row['diff_scalar1']
             baseline0 = row['baseline0']
             baseline1 = row['baseline1']
             max_laser_on = row['max_laser_on']
@@ -38,7 +40,7 @@ def __main__():
                 raw_50pc_width = indices[2] + indices[-3]
                 raw_75pc_width = indices[3] + indices[-4]
                 
-                f.write(f"{unix_timestamp},{portenta_serial},{pd0},{pd1},{laser},{baseline0},{baseline1},{max_laser_on},{peak},{side},{raw_75pc_width},{raw_50pc_width},{raw_25pc_width}\n")
+                f.write(f"{unix_timestamp},{portenta_serial},{pd0},{pd1},{laser},{raw_scalar0},{raw_scalar1},{diff_scalar0},{diff_scalar1},{baseline0},{baseline1},{max_laser_on},{peak},{side},{raw_75pc_width},{raw_50pc_width},{raw_25pc_width}\n")
 
 if __name__ == "__main__":
     __main__()
